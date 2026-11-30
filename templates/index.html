@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Traffic Flow Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="brand-mark">✦</span><div><b>TRAFFIC<span>FLOW</span></b><small>INTELLIGENCE PLATFORM</small></div></div>
+    <div class="side-label">WORKSPACE</div>
+    <button class="nav active" data-page="dashboard"><i>▦</i> Command Center</button>
+    <button class="nav" data-page="junctions"><i>✣</i> Junction Control</button>
+    <button class="nav" data-page="detection"><i>◎</i> AI Detection</button>
+    <div class="side-label">ENGINEERING</div>
+    <button class="nav" data-page="circuit"><i>⌘</i> Logic Circuit</button>
+    <button class="nav" data-page="fsm"><i>◈</i> FSM Simulator</button>
+    <button class="nav" data-page="emergency"><i>✚</i> Emergency Priority</button>
+    <div class="side-label">INSIGHTS</div>
+    <button class="nav" data-page="analytics"><i>▥</i> Analytics</button>
+    <button class="nav" data-page="logs"><i>≋</i> System Logs</button>
+    <div class="sidebar-bottom"><span class="pulse"></span><div><b>CORE SYSTEM ONLINE</b><small>Local simulation environment</small></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><button class="menu" id="menuBtn">☰</button><div class="crumb">SMART CITY <span>/</span> <b id="pageTitle">COMMAND CENTER</b></div><div class="top-right"><span class="live-pill"><i></i> LIVE MONITORING</span><span id="clock">--:--:--</span><div class="avatar">MB</div></div></header>
+    <div class="content">
+      <section class="page active" id="page-dashboard">
+        <div class="hero-row"><div><div class="eyebrow">INTELLIGENT TRANSPORTATION SYSTEM</div><h1>Traffic Flow <em>Management</em></h1><p class="muted">Real-time visibility. Adaptive control. Safer intersections.</p></div><div class="hero-status"><span class="pulse"></span> ALL SYSTEMS OPERATIONAL</div></div>
+        <div class="metric-grid">
+          <div class="metric purple"><span>VEHICLES IN NETWORK</span><strong id="totalVehicles">0</strong><small>Across monitored junctions</small></div>
+          <div class="metric blue"><span>ACTIVE JUNCTIONS</span><strong id="junctionCount">4</strong><small>Connected controllers</small></div>
+          <div class="metric violet"><span>AI DETECTIONS</span><strong id="aiDetections">0</strong><small>Latest peak frame count</small></div>
+          <div class="metric amber"><span>EMERGENCY ALERTS</span><strong id="emergencyCount">0</strong><small>Priority requests active</small></div>
+          <div class="metric red"><span>NETWORK STATUS</span><strong class="status-word">ONLINE</strong><small>Flask control service</small></div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="panel camera-panel"><div class="panel-head"><div><span class="eyebrow">VISION SYSTEM / 01</span><h3>AI Traffic Camera</h3></div><span class="tag cyan">VIDEO ANALYTICS</span></div><div class="camera-placeholder"><div class="scanline"></div><div class="camera-cross">◎</div><b>CAMERA FEED READY</b><span>Connect an RTSP CCTV stream in AI Detection for automatic vehicle analysis</span><div class="camera-corners"></div></div><div class="camera-foot"><span><i class="pulse"></i> INPUT STANDBY</span><span>YOLO11 · COMPUTER VISION</span></div></div>
+          <div class="panel"><div class="panel-head"><div><span class="eyebrow">NETWORK OVERVIEW</span><h3>Traffic per Junction</h3></div><span class="tag">LIVE DATA</span></div><canvas id="junctionChart" height="210"></canvas></div>
+          <div class="panel"><div class="panel-head"><div><span class="eyebrow">VEHICLE COMPOSITION</span><h3>Detection Distribution</h3></div></div><canvas id="vehicleChart" height="190"></canvas><div class="chart-legend"><span>Car</span><span>Motorcycle</span><span>Bus</span><span>Truck</span></div></div>
+          <div class="panel"><div class="panel-head"><div><span class="eyebrow">SIGNAL OPERATIONS</span><h3>Junction Signal States</h3></div><button class="text-btn" data-goto="junctions">VIEW ALL ↗</button></div><div id="signalSummary" class="signal-summary"></div></div>
+        </div>
+        <div class="panel event-panel"><div class="panel-head"><div><span class="eyebrow">SYSTEM TELEMETRY</span><h3>Recent Activity</h3></div><button class="text-btn" data-goto="logs">ALL LOGS ↗</button></div><div id="recentEvents" class="event-list"></div></div>
+      </section>
+
+      <section class="page" id="page-junctions">
+        <div class="page-heading"><div><div class="eyebrow">INTERSECTION OPERATIONS</div><h1>Junction <em>Control</em></h1><p class="muted">Monitor and operate four simulated traffic intersections.</p></div><button class="outline-btn" id="resetAll">↻ RESET ALL CONTROLLERS</button></div>
+        <div class="junction-grid" id="junctionGrid"></div>
+      </section>
+
+      <section class="page" id="page-detection">
+        <div class="page-heading"><div><div class="eyebrow">COMPUTER VISION / CCTV NETWORK</div><h1>AI Camera <em>Monitoring</em></h1><p class="muted">Connect a live IP camera or local webcam. YOLO11 detects vehicles continuously while the stream is active.</p></div><span class="tag cyan">LIVE YOLO11</span></div>
+        <div class="camera-connect-grid">
+          <div class="panel upload-panel">
+            <span class="eyebrow">CAMERA CONNECTION</span><h3>Connect CCTV / IP Camera</h3>
+            <p class="muted">Enter an RTSP stream URL from a camera on your network. For a local USB webcam, enter 0.</p>
+            <label class="field-label" for="cameraSource">RTSP URL / Webcam index</label>
+            <input id="cameraSource" class="camera-input" placeholder="rtsp://username:password@192.168.1.20:554/stream1" autocomplete="off">
+            <div class="camera-actions"><button class="primary-btn" id="cameraStart">▶ CONNECT CAMERA</button><button class="outline-btn" id="cameraStop">■ DISCONNECT</button></div>
+            <div id="cameraStatus" class="camera-status">● CAMERA NOT CONNECTED</div>
+            <div class="hint">The camera must be reachable from this computer. RTSP path and credentials depend on your CCTV/NVR brand. A working network stream is required for real detections.</div>
+            <details class="upload-fallback"><summary>Optional: analyze a saved traffic clip instead</summary>
+              <form id="videoForm"><label class="file-drop" for="videoFile"><span>＋</span><b>Choose video file</b><small id="fileName">No file selected</small></label><input id="videoFile" name="video" type="file" accept="video/*" hidden><button class="primary-btn" id="analyzeBtn" type="submit">ANALYZE VIDEO</button></form>
+              <div class="progress-wrap" id="progressWrap"><div class="progress-bar"><i></i></div><small>Processing frames with AI…</small></div><div id="detectionError" class="error"></div>
+            </details>
+          </div>
+          <div class="panel result-panel"><div class="panel-head"><div><span class="eyebrow">LIVE COMPUTER VISION</span><h3>Camera Feed & Detection</h3></div><span class="tag" id="resultTag">STANDBY</span></div>
+            <div class="live-camera-frame"><img id="cameraStream" src="/camera/stream" alt="Live annotated CCTV stream"><div id="cameraPlaceholder">◎<b>WAITING FOR CAMERA</b><small>Connect a CCTV stream to begin automatic detection</small></div></div>
+            <div class="result-metrics"><div><small>VEHICLES / FRAME</small><b id="camVehicles">0</b></div><div><small>DENSITY</small><b id="camDensity">—</b></div><div><small>FPS</small><b id="camFps">0</b></div><div><small>JUNCTION</small><b>J-01</b></div></div>
+            <div id="camClasses" class="class-counts"><span>Car: 0</span><span>Motorcycle: 0</span><span>Bus: 0</span><span>Truck: 0</span></div>
+            <p class="muted tiny">Counts represent detections in the current frame, not unique vehicles tracked across time.</p>
+            <div id="detectionResults" hidden><video id="resultVideo" controls></video><div class="result-metrics"><div><small>FRAMES</small><b id="rFrames">0</b></div><div><small>AVG / FRAME</small><b id="rAverage">0</b></div><div><small>PEAK VEHICLES</small><b id="rPeak">0</b></div><div><small>DENSITY</small><b id="rDensity">—</b></div></div><div id="classCounts" class="class-counts"></div><p id="resultNote" class="muted tiny"></p></div>
+          </div>
+        </div>
+      </section>
+      <section class="page" id="page-circuit">
+        <div class="page-heading"><div><div class="eyebrow">DIGITAL DESIGN / DDCO</div><h1>Logic <em>Circuit</em></h1><p class="muted">Explore the functional blocks of an adaptive traffic controller.</p></div><span class="tag cyan">INTERACTIVE SCHEMATIC</span></div>
+        <div class="panel circuit-panel"><div class="circuit-toolbar"><span><i class="pulse"></i> SIGNAL FLOW SIMULATION</span><button class="outline-btn" id="runCircuit">▶ RUN SIGNAL FLOW</button></div><div class="circuit-scroll"><svg id="circuitSvg" viewBox="0 0 1100 570" role="img" aria-label="Traffic controller digital logic block diagram">
+          <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#42e8e2"/></marker></defs>
+          <g class="wires"><path d="M190 105 H270 M190 225 H270 M190 345 H270 M420 165 H490 M420 285 H490 M640 225 H710 M850 225 H925" marker-end="url(#arrow)"/><path d="M540 350 V420 H750 V270" marker-end="url(#arrow)"/></g>
+          <g class="cnode" data-info="AI camera or virtual vehicle sensors provide traffic observations at each approach."><rect x="25" y="55" width="165" height="100" rx="12"/><text x="107" y="92" text-anchor="middle">AI CAMERA</text><text x="107" y="119" text-anchor="middle" class="sub">Vehicle input</text></g>
+          <g class="cnode" data-info="Vehicle count is classified into Low, Medium or High traffic density."><rect x="25" y="175" width="165" height="100" rx="12"/><text x="107" y="212" text-anchor="middle">DENSITY UNIT</text><text x="107" y="239" text-anchor="middle" class="sub">Low / Med / High</text></g>
+          <g class="cnode" data-info="Emergency input requests priority. The controller inserts an all-red safety interval before granting priority green."><rect x="25" y="295" width="165" height="100" rx="12"/><text x="107" y="332" text-anchor="middle">EMERGENCY</text><text x="107" y="359" text-anchor="middle" class="sub">Priority input</text></g>
+          <g class="cnode" data-info="Input conditioning combines sensor, density and emergency signals for the control logic."><rect x="270" y="105" width="150" height="160" rx="12"/><text x="345" y="158" text-anchor="middle">INPUT</text><text x="345" y="184" text-anchor="middle">CONDITIONING</text><text x="345" y="218" text-anchor="middle" class="sub">Logic interface</text></g>
+          <g class="cnode" data-info="Finite State Machine selects one safe traffic phase at a time."><rect x="490" y="145" width="150" height="160" rx="12"/><text x="565" y="200" text-anchor="middle">FSM</text><text x="565" y="228" text-anchor="middle">CONTROLLER</text><text x="565" y="263" text-anchor="middle" class="sub">6 states</text></g>
+          <g class="cnode" data-info="Adaptive timer sets green duration from estimated traffic density; yellow and all-red intervals provide transition safety."><rect x="490" y="390" width="150" height="100" rx="12"/><text x="565" y="427" text-anchor="middle">TIMER</text><text x="565" y="454" text-anchor="middle" class="sub">Adaptive counter</text></g>
+          <g class="cnode" data-info="Output decoder maps the FSM state to North-South and East-West red, yellow and green lamps."><rect x="710" y="165" width="140" height="120" rx="12"/><text x="780" y="207" text-anchor="middle">OUTPUT</text><text x="780" y="234" text-anchor="middle">DECODER</text><text x="780" y="260" text-anchor="middle" class="sub">Signal logic</text></g>
+          <g class="cnode outputs" data-info="Traffic signal outputs: North-South and East-West lamp groups."><rect x="925" y="145" width="150" height="160" rx="12"/><text x="1000" y="183" text-anchor="middle">TRAFFIC</text><text x="1000" y="209" text-anchor="middle">SIGNALS</text><circle cx="970" cy="255" r="10" fill="#f04454"/><circle cx="1000" cy="255" r="10" fill="#f7c948"/><circle cx="1030" cy="255" r="10" fill="#31d69a"/></g>
+        </svg></div><div class="circuit-info"><b id="circuitInfoTitle">Select a circuit component</b><span id="circuitInfoText">Click any block in the schematic to learn what it does.</span></div></div>
+        <div class="explain-grid"><div class="panel"><span class="eyebrow">INPUTS</span><h3>Sensor Layer</h3><p>Camera detections, vehicle counts, emergency requests and manual commands enter the controller.</p></div><div class="panel"><span class="eyebrow">PROCESSING</span><h3>Control Logic</h3><p>The FSM and timer coordinate signal transitions and select green duration from density.</p></div><div class="panel"><span class="eyebrow">OUTPUTS</span><h3>Signal Layer</h3><p>The output decoder drives the simulated red, yellow and green signal states for each direction.</p></div></div>
+      </section>
+
+      <section class="page" id="page-fsm">
+        <div class="page-heading"><div><div class="eyebrow">FINITE STATE MACHINE</div><h1>FSM <em>Simulator</em></h1><p class="muted">Step through the six-state traffic controller sequence.</p></div><button class="primary-btn" id="fsmNext">NEXT STATE →</button></div>
+        <div class="panel"><div class="fsm-track" id="fsmTrack"></div><div class="fsm-current"><div><span class="eyebrow">CURRENT STATE</span><h2 id="fsmState">NORTH / SOUTH GREEN</h2><p id="fsmDesc" class="muted">North-South traffic is moving.</p></div><div class="traffic-light large" id="fsmLight"><i class="red"></i><i class="yellow"></i><i class="green on"></i></div></div><div class="truth-table"><h3>State transition table</h3><table><thead><tr><th>State</th><th>North / South</th><th>East / West</th><th>Next state</th></tr></thead><tbody id="fsmTable"></tbody></table></div></div>
+      </section>
+
+      <section class="page" id="page-emergency">
+        <div class="page-heading"><div><div class="eyebrow">PRIORITY RESPONSE / SAFETY INTERLOCK</div><h1>Emergency <em>Management</em></h1><p class="muted">Manage ambulance, fire and police priority requests independently from routine junction monitoring.</p></div><span class="tag red">EMERGENCY CONTROL</span></div>
+        <div class="emergency-banner"><div class="emergency-symbol">✚</div><div><h2>Emergency vehicle priority desk</h2><p>Choose the junction and emergency vehicle type. The simulation first enters an all-red safety interval; an operator then advances the controller to grant priority. This is a software demonstration, not a real-road signal controller.</p></div></div>
+        <div class="panel emergency-request-panel"><div class="panel-head"><div><span class="eyebrow">NEW PRIORITY REQUEST</span><h3>Dispatch emergency vehicle</h3></div><span class="tag red">OPERATOR ACTION</span></div>
+          <div class="emergency-form"><label>Vehicle type<select id="emergencyType"><option>Ambulance</option><option>Fire Engine</option><option>Police</option></select></label><label>Target junction<select id="emergencyJunction"><option>Junction 01</option><option>Junction 02</option><option>Junction 03</option><option>Junction 04</option></select></label><label>Approach direction<select id="emergencyDirection"><option>North / South</option><option>East / West</option></select></label><button class="primary-btn danger-btn" id="raiseEmergency">＋ RAISE PRIORITY ALERT</button></div>
+        </div>
+        <div class="emergency-overview"><div class="metric amber"><span>ACTIVE REQUESTS</span><strong id="emActive">0</strong><small>Currently pending</small></div><div class="metric purple"><span>JUNCTIONS MONITORED</span><strong>4</strong><small>Priority-ready controllers</small></div><div class="metric blue"><span>SAFETY SEQUENCE</span><strong>ALL RED</strong><small>Before priority grant</small></div></div>
+        <div class="panel"><div class="panel-head"><div><span class="eyebrow">PRIORITY QUEUE</span><h3>Active emergency incidents</h3></div><span class="tag">LIVE CONTROLLER STATE</span></div><div id="emergencyQueue" class="emergency-queue"></div></div>
+        <div class="panel"><div class="panel-head"><div><span class="eyebrow">RECENT RESPONSE HISTORY</span><h3>Emergency event log</h3></div></div><div id="emergencyEvents" class="event-list"></div></div>
+      </section>
+
+      <section class="page" id="page-analytics">
+        <div class="page-heading"><div><div class="eyebrow">PERFORMANCE INTELLIGENCE</div><h1>Traffic <em>Analytics</em></h1><p class="muted">Live camera measurements where available; otherwise clearly labelled illustrative demo values.</p></div><span class="tag" id="analyticsMode">DEMO DATA</span></div>
+        <div class="demo-notice" id="demoNotice">ⓘ DEMONSTRATION DATA — these sample values illustrate the dashboard and are not measured traffic.</div>
+        <div class="analytics-grid"><div class="panel"><h3>Vehicles by junction</h3><canvas id="analyticsJunction" height="250"></canvas></div><div class="panel"><h3>Density distribution</h3><canvas id="densityChart" height="250"></canvas></div><div class="panel"><h3>Hourly traffic trend</h3><canvas id="hourlyChart" height="250"></canvas></div><div class="panel"><h3>Vehicle type composition</h3><canvas id="analyticsVehicle" height="250"></canvas></div></div>
+        <div class="panel"><div class="panel-head"><h3>Junction performance</h3><span class="tag">CURRENT SNAPSHOT</span></div><div class="table-wrap"><table><thead><tr><th>Junction</th><th>Vehicles</th><th>Density</th><th>Phase</th><th>Cycles</th><th>Mode</th></tr></thead><tbody id="analyticsTable"></tbody></table></div></div>
+      </section>
+      <section class="page" id="page-logs">
+        <div class="page-heading"><div><div class="eyebrow">AUDIT TRAIL</div><h1>System <em>Logs</em></h1><p class="muted">Recent control actions, AI events and emergency alerts.</p></div><span class="tag cyan">EVENT STREAM</span></div><div class="panel"><div id="allEvents" class="event-list"></div></div>
+      </section>
+      <footer>SMART TRAFFIC FLOW MANAGEMENT SYSTEM <span>DDCO · AI · FSM · DIGITAL LOGIC</span></footer>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static',filename='js/app.js') }}"></script>
+</body></html>
